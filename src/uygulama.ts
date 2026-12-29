@@ -752,7 +752,9 @@ const surumKutu = () =>
   `<div><b>${SURUM}</b><span>${denetim.zaman ? 'Son denetim: ' + zaman(denetim.zaman) : 'Sürüm denetleniyor'}</span></div><em class="${denetim.durum === 'guncel' ? 'ok' : ''}">${DENETIM[denetim.durum]}</em>`
 const kurulu = () =>
   matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+let yedekte = false
 function info() {
+  yedekte = false
   const n = Object.keys(st.my).length,
     k = veri.durum.kaynak,
     ios = /iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent)
@@ -774,7 +776,7 @@ function info() {
     const s = document.querySelector('#kal')
     if (s) s.textContent = e ? 'Tarayıcı bu veriyi kalıcı sayıyor.' : 'Ara sıra yedek almanı öneririm.'
   })
-  if (Date.now() - denetim.zaman > 60000) void denetle().then(surumYaz)
+  if (Date.now() - denetim.zaman > 5000) void denetle().then(surumYaz)
 }
 const surumYaz = () => {
   const s = document.querySelector('#srm')
@@ -784,6 +786,7 @@ const surumYaz = () => {
 /* ---- olaylar ---- */
 let blk = 0
 document.addEventListener('click', async (e) => {
+  if ((e.target as HTMLElement).closest('[data-a=yedek],label')) yedekte = true
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-a]')
   if (!b || Date.now() < blk) return
   const a = b.dataset.a,
@@ -1102,7 +1105,14 @@ function satirKaydirma() {
   m.addEventListener('touchcancel', end)
 }
 /* ---- açılış ---- */
-const bosta = () => !sh && !sel && !q && !document.activeElement?.matches('input,textarea,select')
+/** Ayarlar açıkken de geçilir (yedek işi yoksa); yeni sürüm açılınca Ayarlar geri gelir. */
+const bosta = () => {
+  const ayar = sh === 'i' && !yedekte && !document.querySelector('#sheet details[open]')
+  if ((sh && !ayar) || sel || q || document.activeElement?.matches('input,textarea,select')) return false
+  if (ayar) sessionStorage.setItem('ayarlar', '1')
+  else sessionStorage.removeItem('ayarlar')
+  return true
+}
 let sonBakis = 0
 /** Yeni yarış verisi ve yeni sürüm: ekranı bekletmez, bağlantı yoksa sessizce vazgeçer. */
 async function yokla() {
@@ -1132,6 +1142,10 @@ export async function basla(ilk: Veri) {
   if (st.surum !== SURUM) {
     st.surum = SURUM
     save()
+  }
+  if (sessionStorage.getItem('ayarlar')) {
+    sessionStorage.removeItem('ayarlar')
+    info()
   }
   let gb = bug()
   document.addEventListener('visibilitychange', () => {

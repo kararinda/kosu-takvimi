@@ -19,32 +19,46 @@ function gec(): void {
 
 const bekle = (ms: number) => new Promise((t) => setTimeout(t, ms))
 
+let suruyor = false
+
 /**
- * Service worker yenilendiği hâlde ekranda eski sürüm kaldı mı? Tarayıcı devralma olayını her zaman bildirmiyor,
- * bu yüzden açık sayfanın betiği, çevrimdışı kopyadaki sayfanın betiğiyle doğrudan karşılaştırılır.
+ * Yeni sürüm ekrana gelene kadar saniyede bir bakar; panel kapanınca ya da iş bitince geçiş kendiliğinden olur.
+ * Tarayıcı devralma olayını her zaman bildirmiyor, bu yüzden açık sayfanın betiği, çevrimdışı kopyadaki sayfanın
+ * betiğiyle doğrudan karşılaştırılır.
  */
-async function sayfayiDenetle(): Promise<void> {
+async function surdur(): Promise<void> {
+  if (suruyor || !kayit) return
+  suruyor = true
   const betik = document.querySelector<HTMLScriptElement>('script[type=module][src]')?.src.split('/').pop()
-  for (let i = 0; i < 20 && betik && !devraldi; i++) {
-    await bekle(500)
-    if (kayit?.installing || kayit?.active?.state !== 'activated') continue
-    if (kayit.waiting) {
-      gec() // kullanıcı meşgulse bir şey yapmaz, birazdan yeniden bakılır
-      continue
+  let deneme = Date.now()
+  while (betik) {
+    if (devraldi || kayit.waiting) gec() // kullanıcı meşgulse bir şey yapmaz, birazdan yeniden bakılır
+    else if (!kayit.installing && kayit.active?.state === 'activated') {
+      const sayfa = await fetch('./').then(
+        (y) => y.text(),
+        () => '',
+      )
+      const eski = !!sayfa && !sayfa.includes(betik)
+      // aynı sürüm için yalnızca bir kez yenilenir: sonsuz yenileme olmasın
+      if (eski && sessionStorage.getItem('yenilendi') !== betik) {
+        sessionStorage.setItem('yenilendi', betik)
+        devraldi = true
+        continue
+      }
+      if (eski || denetim.durum !== 'hazirlaniyor') break
+      // Yeni sürüm duyuruldu ama inmedi (yayın yeni ya da indirme yarım kaldı): arada bir yeniden iste
+      if (Date.now() - deneme > 10000) {
+        deneme = Date.now()
+        await kayit.update().catch(() => {})
+      }
     }
-    const sayfa = await fetch('./').then(
-      (y) => y.text(),
-      () => '',
-    )
-    if (!sayfa || sayfa.includes(betik) || sessionStorage.getItem('yenilendi') === betik) return
-    sessionStorage.setItem('yenilendi', betik) // aynı sürüm için yalnızca bir kez: sonsuz yenileme olmasın
-    devraldi = true
-    gec()
+    await bekle(1000)
   }
+  suruyor = false
 }
 
 function izle(s: ServiceWorker | null): void {
-  s?.addEventListener('statechange', () => s.state === 'installed' && (gec(), void sayfayiDenetle()))
+  s?.addEventListener('statechange', () => s.state === 'installed' && void surdur())
 }
 
 /** Yeni sürüm var mı? Bağlantı yoksa 5 saniyede vazgeçer, uygulama bu sırada zaten çalışıyordur. */
@@ -55,7 +69,7 @@ export async function denetle(): Promise<Baglanti> {
     if (!y.ok) throw new Error(String(y.status))
     const { surum } = (await y.json()) as { surum: string }
     denetim.durum = surum === SURUM ? 'guncel' : 'hazirlaniyor'
-    void kayit?.update().then(gec, () => {})
+    void kayit?.update().then(surdur, surdur)
   } catch {
     denetim.durum = 'cevrimdisi'
   }
@@ -71,8 +85,7 @@ export async function guncellemeBaslat(bostaMi: () => boolean): Promise<void> {
       kayit = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
       kayit.addEventListener('updatefound', () => izle(kayit?.installing ?? null))
       izle(kayit.installing)
-      gec()
-      void sayfayiDenetle()
+      void surdur()
     } catch {
       /* Çevrimdışı destek kurulamadı: uygulama yine çalışır */
     }

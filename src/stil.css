@@ -592,7 +592,7 @@ svg.i {
 }
 /* iPhone: yazılar ana ekran çizgisine biraz daha yakın dursun */
 html.iosapp #tabs {
-  padding-bottom: max(0px, var(--sb) - 10px);
+  padding-bottom: max(0px, var(--sb) - 4px);
 }
 html.serit #tabs button {
   min-height: 50px;

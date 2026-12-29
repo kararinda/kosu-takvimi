@@ -43,11 +43,6 @@ html.iosapp body {
 html.iosapp {
   min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
 }
-/* iOS yine de kısa tutarsa altta içerik konamayan bir şerit kalır: alttaki parçanın rengini alır,
-   iç boşluk da ikinci kez eklenmez. */
-html.serit {
-  --sb: 0px;
-}
 html.panel,
 html.panel body {
   background: var(--sheet);
@@ -593,10 +588,6 @@ svg.i {
 /* iPhone: yazılar ana ekran çizgisine biraz daha yakın dursun */
 html.iosapp #tabs {
   padding-bottom: max(0px, var(--sb) - 4px);
-}
-html.serit #tabs button {
-  min-height: 50px;
-  justify-content: flex-end;
 }
 #tabs button {
   flex: 1;

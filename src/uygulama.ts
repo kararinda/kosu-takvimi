@@ -304,15 +304,6 @@ function ustRenk() {
   const h = document.querySelector('#main .hd')
   $('#cap').classList.toggle('kay', !!h && h.getBoundingClientRect().bottom <= $('#cap').offsetHeight + 1)
 }
-/** iPhone, ana ekran uygulamasında sayfayı durum çubuğu kadar kısa tutuyor mu? */
-function altSerit() {
-  const ust = $('#cap').offsetHeight,
-    fark = screen.height - innerHeight
-  document.documentElement.classList.toggle(
-    'serit',
-    (navigator as { standalone?: boolean }).standalone === true && ust > 0 && Math.abs(fark - ust) <= 4,
-  )
-}
 const EKRAN: Record<string, () => string> = { y: vY, t: vT, b: vB }
 function draw(keep = false) {
   const m = $('#main'),
@@ -1134,8 +1125,6 @@ export async function basla(ilk: Veri) {
   panelHareketi()
   satirKaydirma()
   $('#main').addEventListener('scroll', ustRenk, { passive: true })
-  altSerit()
-  addEventListener('resize', altSerit)
   if (history.state?.panel) history.replaceState(null, '')
   draw()
   if (st.surum && st.surum !== SURUM) toast(SURUM + ' sürümüne güncellendi')

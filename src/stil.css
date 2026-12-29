@@ -588,7 +588,7 @@ svg.i {
   display: flex;
   background: var(--bg);
   border-top: 1px solid var(--line);
-  padding: 2px 0 calc(6px + var(--sb));
+  padding: 1px 0 calc(3px + var(--sb));
 }
 #tabs button {
   flex: 1;
@@ -1012,7 +1012,7 @@ label.f > * {
   z-index: 30;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(76px + var(--sb));
+  bottom: calc(72px + var(--sb));
   width: min(calc(100% - 24px), 440px);
   background: light-dark(#1a1516, #f4eeec);
   color: light-dark(#fff, #1a1516);

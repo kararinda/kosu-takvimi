@@ -1,0 +1,150 @@
+[
+ {
+  "ad": "Paris Marathon",
+  "ulke": "FRA",
+  "tarih": "2027-04-04",
+  "mesafe": "M",
+  "sehir": "Paris",
+  "kaynak": "https://www.sortiraparis.com/en/what-to-do-in-paris/sport-wellness/articles/50290-paris-marathon-2027-the-date-of-the-city-s-biggest-race-and-the-registration-details"
+ },
+ {
+  "ad": "Paris Half Marathon",
+  "ulke": "FRA",
+  "tarih": "2027-03-07",
+  "mesafe": "H",
+  "sehir": "Paris",
+  "kaynak": "https://www.redbull.com/fr-fr/marathon-paris-preparation"
+ },
+ {
+  "ad": "London Marathon",
+  "ulke": "GBR",
+  "tarih": "2027-04-24",
+  "bitis": "2027-04-25",
+  "mesafe": "M",
+  "sehir": "Londra",
+  "kaynak": "https://www.londonmarathonevents.co.uk/london-marathon/2027-tcs-london-marathon-double-faqs"
+ },
+ {
+  "ad": "Rome Marathon",
+  "ulke": "ITA",
+  "tarih": "2027-03-14",
+  "mesafe": "M",
+  "sehir": "Roma",
+  "kaynak": "https://www.worldmarathonmajors.com/races"
+ },
+ {
+  "ad": "Los Angeles Marathon",
+  "ulke": "USA",
+  "tarih": "2027-03-07",
+  "mesafe": "M",
+  "sehir": "Los Angeles",
+  "kaynak": "https://www.worldmarathonmajors.com/races"
+ },
+ {
+  "ad": "Cape Town Marathon",
+  "ulke": "RSA",
+  "tarih": "2027-05-23",
+  "mesafe": "M",
+  "sehir": "Cape Town",
+  "kaynak": "https://runtothefinish.com/2027-world-major-marathon-dates/"
+ },
+ {
+  "ad": "Sydney Marathon",
+  "ulke": "AUS",
+  "tarih": "2027-08-29",
+  "mesafe": "M",
+  "sehir": "Sidney",
+  "kaynak": "https://runtothefinish.com/2027-world-major-marathon-dates/"
+ },
+ {
+  "ad": "New York City Marathon",
+  "ulke": "USA",
+  "tarih": "2027-11-07",
+  "mesafe": "M",
+  "sehir": "New York",
+  "kaynak": "https://runtothefinish.com/2027-world-major-marathon-dates/"
+ },
+ {
+  "ad": "Brighton Marathon",
+  "ulke": "GBR",
+  "tarih": "2027-04-04",
+  "mesafe": "M",
+  "sehir": "Brighton",
+  "kaynak": "https://www.brightonmarathonweekend.co.uk"
+ },
+ {
+  "ad": "Manchester Marathon",
+  "ulke": "GBR",
+  "tarih": "2027-04-18",
+  "mesafe": "M",
+  "sehir": "Manchester",
+  "kaynak": "https://www.manchestermarathon.co.uk/news/how-to-get-a-place-in-the-2027-adidas-manchester-marathon/"
+ },
+ {
+  "ad": "Edinburgh Marathon",
+  "ulke": "GBR",
+  "tarih": "2027-05-30",
+  "mesafe": "H,M",
+  "sehir": "Edinburgh",
+  "kaynak": "https://www.pancreaticcancer.org.uk/get-involved/event-type/runs"
+ },
+ {
+  "ad": "Great North Run",
+  "ulke": "GBR",
+  "tarih": "2027-09-12",
+  "mesafe": "H",
+  "sehir": "Newcastle",
+  "kaynak": "https://www.hdsports.org/running/united-kingdom-half-marathon-running"
+ },
+ {
+  "ad": "Göteborgsvarvet",
+  "ulke": "SWE",
+  "tarih": "2027-05-22",
+  "mesafe": "H",
+  "sehir": "Göteborg",
+  "kaynak": "https://running.life/en/event/goteborgsvarvet"
+ },
+ {
+  "ad": "Riga Marathon",
+  "ulke": "LAT",
+  "tarih": "2027-05-15",
+  "bitis": "2027-05-16",
+  "mesafe": "R,H,M",
+  "sehir": "Riga",
+  "kaynak": "https://www.liveriga.com/en/4597-rimi-riga-marathon-2027"
+ },
+ {
+  "ad": "Bucharest International Half Marathon",
+  "ulke": "ROU",
+  "tarih": "2027-04-25",
+  "mesafe": "R,H",
+  "sehir": "Bükreş",
+  "kaynak": "https://worldsmarathons.com/marathon/bucharest-international-half-marathon"
+ },
+ {
+  "ad": "Bucharest Marathon",
+  "ulke": "ROU",
+  "tarih": "2027-10-09",
+  "bitis": "2027-10-10",
+  "mesafe": "R,H,M",
+  "sehir": "Bükreş",
+  "kaynak": "https://www.inyourpocket.com/romania/bucharest/events/bucharest-marathon"
+ },
+ {
+  "ad": "Geneva Marathon",
+  "ulke": "SUI",
+  "tarih": "2027-05-08",
+  "bitis": "2027-05-09",
+  "mesafe": "R,H,M",
+  "sehir": "Cenevre",
+  "kaynak": "https://generaligenevemarathon.com/en/"
+ },
+ {
+  "ad": "Luxembourg Night Marathon",
+  "ulke": "LUX",
+  "tarih": "2027-05-08",
+  "mesafe": "R,H,M",
+  "sehir": "Lüksemburg",
+  "kaynak": "https://running.life/el/event/ing-night-marathon-luxembourg"
+ }
+]

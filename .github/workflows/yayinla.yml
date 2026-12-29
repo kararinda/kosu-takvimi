@@ -1,0 +1,88 @@
+name: Yarışları yenile ve yayınla
+
+on:
+  push:
+    branches: [main] # uygulama değişince: yalnızca yayın
+  schedule:
+    - cron: '17 3 * * *' # her gün 06:17 (Türkiye); GitHub yoğunken gecikebilir
+  workflow_dispatch: # Actions sekmesinden elle çalıştırma
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+
+jobs:
+  # Yarış listesi "veri" dalında durur; uygulama açılışta doğrudan oradan okur
+  veri:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      sonuc: ${{ steps.oku.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: veri
+          path: veri-dali
+      - name: Güncelleme betiğini sına
+        run: python3 -m unittest discover guncelle
+      - name: Kaynakları oku
+        id: oku
+        continue-on-error: true
+        run: python3 guncelle/guncelle.py --veri veri-dali
+      - name: Veri dalına kaydet
+        working-directory: veri-dali
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add turkiye.json dunya.json durum.json
+          git diff --cached --quiet || git commit -m "Yarış verisi: $(TZ=Europe/Istanbul date +%d.%m.%Y)"
+          git push origin HEAD:veri
+
+  yayinla:
+    needs: veri
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: veri
+          path: veri-dali
+      - name: Son yarış listesini uygulamaya koy
+        run: cp veri-dali/turkiye.json veri-dali/dunya.json veri-dali/durum.json public/veri/ && rm -rf veri-dali
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Yayınla
+        id: yayin
+        uses: actions/deploy-pages@v5
+
+  haber-ver:
+    needs: [veri, yayinla]
+    if: ${{ !cancelled() && needs.veri.outputs.sonuc == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Bir kaynak okunamadı. Uygulama o kaynağın eski verisini gösteriyor. Ayrıntı: veri işi, 'Kaynakları oku' adımı."
+          exit 1

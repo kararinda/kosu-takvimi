@@ -1,0 +1,16 @@
+import paket from '../package.json'
+
+export const SURUM: string = paket.version
+
+/** Yeni sürümde: package.json içindeki "version" artırılır, buraya bir satır eklenir. */
+export const YENILIKLER: { surum: string; tarih: string; notlar: string[] }[] = [
+  {
+    surum: '1.0.0',
+    tarih: '2026-12-29',
+    notlar: [
+      'Türkiye ve yurt dışı yarışları, TAF onayı ve vize bilgisi',
+      'Yarış verisi her gün kendiliğinden yenilenir',
+      'İnternetsiz çalışır, uygulama kendiliğinden güncellenir',
+    ],
+  },
+]

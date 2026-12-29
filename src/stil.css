@@ -29,7 +29,19 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: var(--track);
+  background: var(--bg);
+}
+html {
+  transition: background-color 0.25s;
+}
+/* iPhone'da ana ekrandan açılınca sayfanın altında durum çubuğu kadar bir şerit kalır (WebKit 313800).
+   Oraya içerik konamıyor; şerit alttaki parçanın rengini alır, iç boşluk da ikinci kez eklenmez. */
+html.serit {
+  --sb: 0px;
+}
+html.panel,
+html.panel body {
+  background: var(--sheet);
 }
 body {
   color: var(--ink);
@@ -110,6 +122,11 @@ svg.i {
   height: var(--st);
   background: var(--track);
   flex: none;
+  transition: background-color 0.2s;
+}
+/* Kırmızı başlık kayıp gidince durum çubuğu da listeyle birleşir. Açık temada saat beyaz kaldığı için kırmızı durur. */
+#cap.kay {
+  background: light-dark(#c4301b, #161314);
 }
 #main {
   flex: 1;

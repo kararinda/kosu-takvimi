@@ -299,6 +299,20 @@ function vB() {
  ${old.length ? `<div class="mh"><h2>Geride kalanlar</h2><span>${old.length} yarış</span></div>` + old.map((r) => row(r, 'b')).join('') : ''}
  ${sel ? `<div id="bulk"><button class="btn" data-a="selall">${sel.size === rs.length ? 'Seçimi kaldır' : 'Tümünü seç'}</button><button class="btn p" data-a="bulkdel" ${sel.size ? '' : 'disabled style="opacity:.5"'}>Çıkar (${sel.size})</button></div>` : `<div class="acts"><button class="btn" data-a="add">${ic('pl')} Kendi yarışını ekle</button></div>`}`
 }
+/** Kırmızı başlık ekrandan çıktı mı? */
+function ustRenk() {
+  const h = document.querySelector('#main .hd')
+  $('#cap').classList.toggle('kay', !!h && h.getBoundingClientRect().bottom <= $('#cap').offsetHeight + 1)
+}
+/** iPhone, ana ekran uygulamasında sayfayı durum çubuğu kadar kısa tutuyor mu? */
+function altSerit() {
+  const ust = $('#cap').offsetHeight,
+    fark = screen.height - innerHeight
+  document.documentElement.classList.toggle(
+    'serit',
+    (navigator as { standalone?: boolean }).standalone === true && ust > 0 && Math.abs(fark - ust) <= 4,
+  )
+}
 const EKRAN: Record<string, () => string> = { y: vY, t: vT, b: vB }
 function draw(keep = false) {
   const m = $('#main'),
@@ -319,6 +333,7 @@ function draw(keep = false) {
         `<button data-a="tab" data-k="${k}" ${st.tab === k ? 'aria-current="page"' : ''}>${ic(i)}${a}</button>`,
     )
     .join('')
+  ustRenk()
 }
 
 /* ---- bildirim ---- */
@@ -380,6 +395,7 @@ function open(title: string, body: string, foot = '', kind = '') {
   s.style.transform = ''
   s.hidden = $('#scrim').hidden = false
   $('#app').classList.add('blur')
+  document.documentElement.classList.add('panel')
   $('#app').inert = true
   void s.offsetHeight
   s.classList.add('up')
@@ -395,6 +411,7 @@ function kapat() {
   s.classList.remove('up', 'drag')
   s.style.transform = ''
   $('#app').classList.remove('blur')
+  document.documentElement.classList.remove('panel')
   $('#app').inert = false
   $('#scrim').hidden = true
   sh = null
@@ -1106,6 +1123,9 @@ export async function basla(ilk: Veri) {
   veriKur(ilk)
   panelHareketi()
   satirKaydirma()
+  $('#main').addEventListener('scroll', ustRenk, { passive: true })
+  altSerit()
+  addEventListener('resize', altSerit)
   if (history.state?.panel) history.replaceState(null, '')
   draw()
   if (st.surum && st.surum !== SURUM) toast(SURUM + ' sürümüne güncellendi')

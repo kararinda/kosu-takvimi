@@ -5,6 +5,11 @@ export const SURUM: string = paket.version
 /** Yeni sürümde: package.json içindeki "version" artırılır, buraya bir satır eklenir. */
 export const YENILIKLER: { surum: string; tarih: string; notlar: string[] }[] = [
   {
+    surum: '1.0.5',
+    tarih: '2026-12-29',
+    notlar: ['iPhone: alt menü ekranın altına yaklaştı'],
+  },
+  {
     surum: '1.0.4',
     tarih: '2026-12-29',
     notlar: ['Alt menü yüksekliği ayarlandı'],

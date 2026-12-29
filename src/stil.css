@@ -34,8 +34,17 @@ body {
 html {
   transition: background-color 0.25s;
 }
-/* iPhone'da ana ekrandan açılınca sayfanın altında durum çubuğu kadar bir şerit kalır (WebKit 313800).
-   Oraya içerik konamıyor; şerit alttaki parçanın rengini alır, iç boşluk da ikinci kez eklenmez. */
+/* iPhone'da ana ekrandan açılınca sayfa durum çubuğu kadar kısa kalıyor (WebKit 301108, 313800).
+   Belge ekran boyunda olunca iOS tam yüksekliği veriyor. */
+html.iosapp,
+html.iosapp body {
+  height: 100vh;
+}
+html.iosapp {
+  min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px)));
+}
+/* iOS yine de kısa tutarsa altta içerik konamayan bir şerit kalır: alttaki parçanın rengini alır,
+   iç boşluk da ikinci kez eklenmez. */
 html.serit {
   --sb: 0px;
 }
@@ -122,19 +131,29 @@ svg.i {
   height: var(--st);
   background: var(--track);
   flex: none;
-  transition: background-color 0.2s;
 }
 /* Kırmızı başlık kayıp gidince durum çubuğu da listeyle birleşir. Açık temada saat beyaz kaldığı için kırmızı durur. */
 #cap.kay {
   background: light-dark(#c4301b, #161314);
+  transition: background-color 0.2s;
 }
+/* Liste sınırından öteye çekilince görünen zemin: üstte başlığın, altta listenin rengi */
 #main {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(var(--track) 50%, var(--bg) 50%);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+.ic {
+  flex: 1 0 auto;
+  display: flow-root;
+  background: var(--bg);
+}
 .hd {
+  flex: none;
   background: var(--track);
   color: #fff;
   padding: 8px 0 0;

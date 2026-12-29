@@ -318,7 +318,7 @@ function draw(keep = false) {
   const m = $('#main'),
     t = m.scrollTop,
     lx = $('.lanes')?.scrollLeft || 0
-  m.innerHTML = (EKRAN[st.tab] || vY)()
+  m.innerHTML = (EKRAN[st.tab] || vY)().replace('</header>', '</header><div class="ic">') + '</div>'
   m.scrollTop = keep ? t : 0
   if (keep && $('.lanes')) $('.lanes').scrollLeft = lx
   $('#tabs').innerHTML = (

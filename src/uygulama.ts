@@ -1163,6 +1163,38 @@ async function yokla() {
   }
 }
 
+/* Uzun aradan sonra baştan başlama. Süre yalnızca uygulama arka plandayken ya da kapalıyken işler. */
+const ARA = 3 * 36e5
+const birak = () => {
+  try {
+    localStorage.setItem('birakildi', String(Date.now()))
+  } catch {
+    /* saklanamadı: kaldığı yerden devam eder */
+  }
+}
+/** Bırakılalı ARA kadar oldu mu? Bir kez sorulur; ekranda geçen süre sayılmasın diye kayıt silinir. */
+function uzunAra(): boolean {
+  try {
+    const z = +(localStorage.getItem('birakildi') || 0)
+    localStorage.removeItem('birakildi')
+    return z > 0 && Date.now() - z > ARA
+  } catch {
+    return false
+  }
+}
+/** Yarışlar ekranı, süzgeçsiz, listenin başı. Kullanıcının listesine, notlarına ve taslağına dokunmaz. */
+function bastan() {
+  st.f = F0()
+  st.fs = { tr: F0(), w: { ...F0(), b: ['eu'] }, h: F0() }
+  st.sc = 'tr'
+  st.tab = 'y'
+  q = ''
+  sel = null
+  cd = ''
+  cm = bug().slice(0, 7)
+  save()
+}
+
 let basladi = false
 export async function basla(ilk: Veri) {
   if (basladi) return
@@ -1173,6 +1205,7 @@ export async function basla(ilk: Veri) {
   satirKaydirma()
   $('#main').addEventListener('scroll', ustRenk, { passive: true })
   if (history.state?.panel) history.replaceState(null, '')
+  if (!document.hidden && uzunAra()) bastan()
   draw()
   if (st.surum && st.surum !== SURUM) toast(SURUM + ' sürümüne güncellendi')
   if (st.surum !== SURUM) {
@@ -1185,13 +1218,20 @@ export async function basla(ilk: Veri) {
   }
   let gb = bug()
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) return
+    if (document.hidden) return birak()
+    // Yarış ekleme formu açıksa kullanıcı işinin ortasındadır, ekran değişmez
+    if (uzunAra() && sh !== 'o') {
+      if (sh) close()
+      bastan()
+      draw()
+    }
     if (gb !== bug()) {
       gb = bug()
       if (!sh) draw(true)
     }
     if (Date.now() - sonBakis > 30 * 6e4) void yokla()
   })
+  addEventListener('pagehide', birak)
   addEventListener('online', () => void yokla())
   await guncellemeBaslat(bosta)
   await yokla()

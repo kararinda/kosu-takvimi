@@ -223,7 +223,7 @@ function liste() {
     tum = all().filter((r) => gec(r) === g && uy(r)),
     rs = (g ? [...tum].reverse() : tum).filter((r) => !st.f.ay || r.d.startsWith(st.f.ay))
   const ekle = g
-    ? `<div class="gson"><p>${st.sc === 'w' ? '' : ILK_YIL + ' ve sonrası listelenir. '}Koştuğun yarış burada yoksa kendin ekleyebilirsin.</p><button class="btn" data-a="add">${ic('pl')} Koştuğun yarışı ekle</button></div>`
+    ? `<div class="gson"><p>${st.sc === 'w' ? '2025 ve 2026’dan yalnızca büyük yarışlar var. ' : ILK_YIL + ' ve sonrası listelenir. '}Koştuğun yarış burada yoksa kendin ekleyebilirsin.</p><button class="btn" data-a="add">${ic('pl')} Koştuğun yarışı ekle</button></div>`
     : ''
   return rs.length
     ? groups(rs) + ekle
@@ -581,6 +581,8 @@ const tafL = (r: Yaris) =>
       : r.a === 'o'
         ? 'https://taf.org.tr/ozel-yol-yarismalari/'
         : TF
+/** Aynı yarışın yılları: Türkiye'de seri no, yurt dışında kimliğin yılsız bölümü */
+const seri = (r: Yaris) => (r.s ? 's' + r.s : r.y ? (/^(?:w\d+|wm-.+?)(?=-\d{4}(?:-|$))/.exec(r.id)?.[0] ?? '') : '')
 let baska = false
 /** Eşit tempo hesabı yokuşta yanıltır: yol koşusu dışında bölüm kapalı gelir, isteyen açar. */
 function hedefBolum(r: Yaris, m: Isaret) {
@@ -600,7 +602,7 @@ function detay(id: string, tut = false) {
     g = gec(r),
     own = kendi(id),
     eskiT = degisti(r),
-    oth = r.s ? BASE.filter((z) => z.s === r.s && z.id !== id).reverse() : [],
+    oth = seri(r) ? BASE.filter((z) => seri(z) === seri(r) && z.id !== id).reverse() : [],
     ay = g ? [] : all().filter((z) => z.d === r.d && !z.tb && z.id !== id && z.c === r.c)
   const h = m?.sn ? Math.floor(m.sn / 3600) : '',
     mi = m?.sn ? Math.floor((m.sn % 3600) / 60) : '',
@@ -610,7 +612,7 @@ function detay(id: string, tut = false) {
     r.n,
     `${eskiT || r.kayip ? `<div class="tb">${ic('inf')}<div><b>${r.kayip ? 'Yarış listeden kalktı' : 'Tarihi değişti'}</b><p class="c">${r.kayip ? 'Kaynakta artık görünmüyor. Ertelenmiş ya da iptal edilmiş olabilir, resmî siteden doğrula.' : `Eski tarih ${uz(eskiT)}, yeni tarih ${uz(r.d)}`}</p></div></div>` : ''}<div class="big">${bib(r)}<div><b>${r.x ? 'İptal edildi' : say(r)}</b><span>${tar(r)}${r.tb ? '' : r.e ? ' – ' + uz(r.e) : ', ' + GU[dt(r.d).getDay()]}${!g && hf > 1 && !r.x && !r.tb ? ' · ' + hf + ' hafta' : ''}</span></div></div>
  ${r.k ? `<div class="dl">${r.k.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
- <dl class="kv"><dt>Yer</dt><dd>${esc(yer(r))}</dd><dt>Tür</dt><dd>${esc(r.t)}</dd>${r.f ? `<dt>Kayıt</dt><dd>${r.f.toLocaleString('tr')} ₺${r.fe ? ', son gün ' + uz(r.fe) : ''}</dd>` : ''}${r.g ? `<dt>Katılım</dt><dd>${r.g.toLocaleString('tr')} kişi</dd>` : ''}${r.y ? `<dt>Vize</dt><dd>${VIZ[r.v || 'k']}</dd>` : ''}</dl>${tafB(r)}
+ <dl class="kv"><dt>Yer</dt><dd>${esc(yer(r))}</dd><dt>Tür</dt><dd>${esc(r.t)}</dd>${r.f ? `<dt>Kayıt</dt><dd>${r.f.toLocaleString('tr')} ₺${r.fe ? ', son gün ' + uz(r.fe) : ''}</dd>` : ''}${r.g ? `<dt>Katılım</dt><dd>${r.g.toLocaleString('tr')} kişi</dd>` : ''}${r.y && !g ? `<dt>Vize</dt><dd>${VIZ[r.v || 'k']}</dd>` : ''}</dl>${tafB(r)}
  <div class="sg">${(g
    ? [['r', 'Bu yarışı koştum']]
    : [
@@ -629,7 +631,7 @@ function detay(id: string, tut = false) {
  <button class="btn" data-a="copy" data-id="${esc(id)}">${ic('cp')} Bilgileri kopyala</button>${own ? `<div class="two"><button class="btn" data-a="edit" data-id="${esc(id)}">Düzenle</button><button class="btn d" data-a="odel" data-id="${esc(id)}">Sil</button></div>` : ''}</div>
  ${ay.length && !r.tb ? `<h3>Aynı gün ${esc(r.c)} içinde</h3>${ay.map(old).join('')}` : ''}
  ${oth.length ? `<h3>Bu yarışın diğer yılları</h3>${oth.map(old).join('')}` : ''}
- ${own ? '' : r.y ? `<p class="nt" style="margin-top:14px">${r.w === 'a' ? 'Kaynak: AIMS üye yarışları takvimi.' : 'Bu yarış AIMS takviminde yok ya da günü yazmıyor. Tarihi 29 Aralık 2026’da elle eklendi, kendiliğinden güncellenmez.'} Kayıttan ve bilet almadan önce tarihi yarışın kendi sitesinden, vizeyi konsolosluktan doğrula.</p>` : `<p class="nt" style="margin-top:14px">${g ? '' : 'Tarihler değişebilir, kayıttan önce resmî siteden doğrula. '}Kaynak: ${r.w === 't' ? '' : `<a href="${PT}${r.id.startsWith('s-') ? esc(r.r) : '/yarisma/' + esc(r.id.replace(/-\d{4}$/, ''))}" target="_blank" rel="noopener">PassTiming</a>`}${r.a ? `${r.w === 't' ? '' : ', '}<a href="${tafL(r)}" target="_blank" rel="noopener">TAF</a>` : ''}</p>`}`,
+ ${own ? '' : r.y && g ? `<p class="nt" style="margin-top:14px">${r.w === 'a' ? 'Kaynak: AIMS üye yarışları takvimi.' : 'Tarihi 30 Aralık 2026’da yarış haberlerinden elle eklendi.'}</p>` : r.y ? `<p class="nt" style="margin-top:14px">${r.w === 'a' ? 'Kaynak: AIMS üye yarışları takvimi.' : 'Bu yarış AIMS takviminde yok ya da günü yazmıyor. Tarihi 29 Aralık 2026’da elle eklendi, kendiliğinden güncellenmez.'} Kayıttan ve bilet almadan önce tarihi yarışın kendi sitesinden, vizeyi konsolosluktan doğrula.</p>` : `<p class="nt" style="margin-top:14px">${g ? '' : 'Tarihler değişebilir, kayıttan önce resmî siteden doğrula. '}Kaynak: ${r.w === 't' ? '' : `<a href="${PT}${r.id.startsWith('s-') ? esc(r.r) : '/yarisma/' + esc(r.id.replace(/-\d{4}$/, ''))}" target="_blank" rel="noopener">PassTiming</a>`}${r.a ? `${r.w === 't' ? '' : ', '}<a href="${tafL(r)}" target="_blank" rel="noopener">TAF</a>` : ''}</p>`}`,
     '',
     'd:' + id,
   )
@@ -780,7 +782,7 @@ function info() {
  <dl class="kv"><dt>PassTiming</dt><dd>${kunye(k.passtiming)}</dd><dt>TAF</dt><dd>${kunye(k.taf)}</dd><dt>AIMS</dt><dd>${kunye(k.aims)}</dd>${k.passtiming?.guncel ? `<dt>PassTiming’in son değişikliği</dt><dd>${uz(k.passtiming.guncel)}</dd>` : ''}<dt>TAF takvim revizyonu</dt><dd>${uz(veri.durum.takvim)}</dd></dl>
  <p class="nt">Kaynaklar: <a href="${PT}/yarisma-takvimi" target="_blank" rel="noopener">PassTiming</a>, <a href="${TF}" target="_blank" rel="noopener">TAF yarış platformu</a>, <a href="https://aims-worldrunning.org/calendar.html" target="_blank" rel="noopener">AIMS</a>. 2025 yarışları TAF’ın o yılki planından, tarihleri değişmiş olabilir. Uygulama bu kurumların resmî ürünü değildir.</p>
  <h3>TAF onayı nasıl belirleniyor?</h3><p class="nt">Yarış TAF platformunda ya da TAF takviminde varsa “TAF onaylı” yazar. TAF’ın Nisan 2026 talimatına göre izinli özel yarışlar kosu.taf.org.tr üzerinden duyuruluyor. Platform eksik ya da geç güncellenebilir.</p>
- <h3>Yurt dışı ve vize</h3><p class="nt">AIMS’te olmayan ya da tarihi eksik ${BASE.filter((r) => r.w === 'm').length} önemli yarış elle eklendi, bunlar kendiliğinden güncellenmez. Vize bilgisi 29 Aralık 2026’da <a href="https://www.mfa.gov.tr/turk-vatandaslarinin-tabi-oldugu-vize-uygulamalari.tr.mfa" target="_blank" rel="noopener">Dışişleri Bakanlığı</a> sayfasından alındı, bordo pasaport içindir.</p>`,
+ <h3>Yurt dışı ve vize</h3><p class="nt">AIMS’te olmayan ya da tarihi eksik ${BASE.filter((r) => r.w === 'm' && !gec(r)).length} önemli yarış elle eklendi, bunlar kendiliğinden güncellenmez. Vize bilgisi 29 Aralık 2026’da <a href="https://www.mfa.gov.tr/turk-vatandaslarinin-tabi-oldugu-vize-uygulamalari.tr.mfa" target="_blank" rel="noopener">Dışişleri Bakanlığı</a> sayfasından alındı, bordo pasaport içindir.</p>`,
     '',
     'i',
   )
@@ -896,15 +898,9 @@ document.addEventListener('click', async (e) => {
         if (sh === 'd:' + id) detay(id)
       })
     } else {
-      const km = parseFloat(String(r.k?.length === 1 ? r.k[0] : '').replace(',', '.'))
+      const l = mesafeler(r)
       st.my[id] = isaret(r, k, m)
-      if (k === 'r' && !m?.km)
-        st.my[id].km =
-          r.k?.length === 1 && r.k[0] === 'Yarı'
-            ? 21.1
-            : /^[\d,]+K$/.test(r.k?.length === 1 ? r.k[0] : '')
-              ? km
-              : undefined
+      if (k === 'r' && !m?.km && l.length === 1 && r.k?.length === 1) st.my[id].km = Math.round(l[0] * 10) / 10
     }
     save()
     if (!find(id)) return close() // kaynaktan kalkmış yarış listeden de çıkınca gösterecek bir şey kalmaz

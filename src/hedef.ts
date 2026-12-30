@@ -51,9 +51,9 @@ export function plan(m: Isaret): string {
     return `<p class="nt c">Süreyi ya da mesafeyi kontrol et: ${kmAd(m.hm)} için ${sure(m.hs)}, ${tempo(m.hs, m.hm)} /km tempo demek.</p>`
   }
   return `<div class="hp"><button class="btn" data-a="htempo" data-k="-1" aria-label="Tempoyu 5 saniye hızlandır">−5 sn</button><div><b>${tempo(h.sn, h.km)}</b><span>dakika / km</span></div><button class="btn" data-a="htempo" data-k="1" aria-label="Tempoyu 5 saniye yavaşlat">+5 sn</button></div>
- <dl class="hg">${gecisler(h.km)
-   .map((x) => `<div><dt>${x === YARI ? 'Yarı' : x + '. km'}</dt><dd>${sure(Math.round((x * h.sn) / h.km))}</dd></div>`)
-   .join('')}<div class="so"><dt>Bitiş</dt><dd>${sure(h.sn)}</dd></div></dl>`
+ <h4 class="hgb">Bu tempoyla geçiş sürelerin</h4><dl class="hg">${gecisler(h.km)
+   .map((x) => `<div><dt>${x === YARI ? 'Yarı yolda (21,1 km)' : x + '. km’de'}</dt><dd>${sure(Math.round((x * h.sn) / h.km))}</dd></div>`)
+   .join('')}<div class="so"><dt>Bitişte (${kmYaz(h.km)} km)</dt><dd>${sure(h.sn)}</dd></div></dl>`
 }
 
 /** Hedef bölümü. baska: kullanıcı mesafeyi kendisi yazmak istiyor. */
@@ -66,7 +66,7 @@ export function hedefKutu(r: Yaris, m: Isaret, baska: boolean): string {
     l.length
       ? `<div class="hc" role="group" aria-label="Koşacağın mesafe">${l.map((k) => `<button data-a="hkm" data-k="${k}" aria-pressed="${!el && m.hm === k}">${k === YARI ? 'Yarı' : k === TAM ? 'Maraton' : kmYaz(k) + 'K'}</button>`).join('')}<button data-a="hkm" data-k="" aria-pressed="${el}">Başka</button></div><p class="nt">Mesafeler kaynaktan geliyor. Eksik ya da yanlışsa “Başka”ya dokunup kendin yaz.</p>`
       : ''
-  }${el ? `<label class="f">Koşacağın mesafe (km)<input id="hkm" inputmode="decimal" maxlength="7" placeholder="Örn. 12,5" value="${m.hm ? esc(String(m.hm).replace('.', ',')) : ''}"></label>` : ''}<label class="f" for="hsa">Hedef süren</label><div class="tm" style="margin:-8px 0 12px"><input id="hsa" inputmode="numeric" maxlength="2" placeholder="saat" aria-label="Hedef saat" value="${v(Math.floor(s / 3600))}"><input id="hdk" inputmode="numeric" maxlength="2" placeholder="dk" aria-label="Hedef dakika" value="${v(Math.floor((s % 3600) / 60))}"><input id="hsn" inputmode="numeric" maxlength="2" placeholder="sn" aria-label="Hedef saniye" value="${v(s % 60)}"></div><div id="hpl">${plan(m)}</div>`
+  }${el ? `<label class="f">Koşacağın mesafe (km)<input id="hkm" inputmode="decimal" maxlength="7" placeholder="Örn. 12,5" value="${m.hm ? esc(String(m.hm).replace('.', ',')) : ''}"></label>` : ''}<label class="f" for="hsa">Hedef süren</label><div class="tm" style="margin:-8px 0 12px"><span><input id="hsa" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Hedef saat" value="${v(Math.floor(s / 3600))}"><i aria-hidden="true">saat</i></span><span><input id="hdk" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Hedef dakika" value="${v(Math.floor((s % 3600) / 60))}"><i aria-hidden="true">dakika</i></span><span><input id="hsn" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Hedef saniye" value="${v(s % 60)}"><i aria-hidden="true">saniye</i></span></div><div id="hpl">${plan(m)}</div>`
 }
 
 const fark = (s: number) =>

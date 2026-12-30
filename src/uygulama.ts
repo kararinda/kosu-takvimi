@@ -155,7 +155,9 @@ function row(r: Yaris, mode = '') {
         ? `<span class="tag ok">${sure(m.sn)}${m.km ? ' · ' + tempo(m.sn, m.km) + '/km' : ''}</span>`
         : m?.s === 'r'
           ? '<span class="tag ok">Koştum</span>'
-          : ''
+          : m && mode === 'b' && !gec(r)
+            ? '<span class="tag il">İlgileniyorum</span>'
+            : ''
   if (r.tb) tag += `${tag ? ' · ' : ''}<span class="tag">Günü belli değil</span>`
   if (r.kayip && !gec(r)) tag += `${tag ? ' · ' : ''}<span class="tag">Listeden kalktı</span>`
   if (degisti(r) && !gec(r)) tag += `${tag ? ' · ' : ''}<span class="tag">Tarihi değişti</span>`
@@ -368,7 +370,7 @@ function toggle(id: string) {
     toast('Listenden çıkarıldı', back(s))
   } else {
     st.my[id] = isaret(r, gec(r) ? 'r' : 'i')
-    toast(gec(r) ? 'Koştukların arasına eklendi' : 'Yarışlarıma eklendi')
+    toast(gec(r) ? 'Koştukların arasına eklendi' : 'İlgilendiklerine eklendi')
   }
   save()
   draw(true)
@@ -612,10 +614,10 @@ function detay(id: string, tut = false) {
  )
    .map(
      ([k, a]) =>
-       `<button data-a="stat" data-k="${k}" data-id="${esc(id)}" aria-pressed="${m?.s === k || (g && !!m)}">${a}</button>`,
+       `<button data-a="stat" data-k="${k}" data-id="${esc(id)}" aria-pressed="${m?.s === k || (g && !!m)}">${m?.s === k || (g && m) ? ic(k === 'i' ? 'star' : 'ck') : ''}${a}</button>`,
    )
-   .join('')}</div>
- ${m ? `${g ? `<label class="f">Koştuğun mesafe (km)<input id="km" inputmode="decimal" placeholder="Örn. 10" value="${m.km || m.hm ? String(m.km || (m.hm === YARI ? 21.1 : m.hm)).replace('.', ',') : ''}"></label><label class="f" for="sh">Süren</label><div class="tm" style="margin:-8px 0 12px"><input id="sh" inputmode="numeric" maxlength="2" placeholder="saat" aria-label="Saat" value="${h}"><input id="sm" inputmode="numeric" maxlength="2" placeholder="dk" aria-label="Dakika" value="${mi}"><input id="ss" inputmode="numeric" maxlength="2" placeholder="sn" aria-label="Saniye" value="${s}"></div><p class="nt" id="tp">${m.sn && m.km ? 'Tempon ' + tempo(m.sn, m.km) + ' /km' : ''}</p><p class="nt" id="hso">${sonuc(m)}</p>` : r.x ? '' : hedefBolum(r, m)}<label class="f">Notum<textarea id="nt" placeholder="${g ? 'Nasıl geçti?' : 'Ulaşım, konaklama, kit teslimi…'}">${esc(m.nt)}</textarea></label>` : ''}
+   .join('')}</div>${m ? `<button class="cik" data-a="stat" data-k="" data-id="${esc(id)}">Listemden çıkar</button>` : ''}
+ ${m ? `${g ? `<label class="f">Koştuğun mesafe (km)<input id="km" inputmode="decimal" placeholder="Örn. 10" value="${m.km || m.hm ? String(m.km || (m.hm === YARI ? 21.1 : m.hm)).replace('.', ',') : ''}"></label><label class="f" for="sh">Süren</label><div class="tm" style="margin:-8px 0 12px"><span><input id="sh" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Saat" value="${h}"><i aria-hidden="true">saat</i></span><span><input id="sm" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Dakika" value="${mi}"><i aria-hidden="true">dakika</i></span><span><input id="ss" inputmode="numeric" maxlength="2" placeholder="0" aria-label="Saniye" value="${s}"><i aria-hidden="true">saniye</i></span></div><p class="nt" id="tp">${m.sn && m.km ? 'Tempon ' + tempo(m.sn, m.km) + ' /km' : ''}</p><p class="nt" id="hso">${sonuc(m)}</p>` : r.x ? '' : hedefBolum(r, m)}<label class="f">Notum<textarea id="nt" placeholder="${g ? 'Nasıl geçti?' : 'Ulaşım, konaklama, kit teslimi…'}">${esc(m.nt)}</textarea></label>` : ''}
  <div class="st2">${r.fu || r.u ? `<a class="btn p" href="${esc(g ? r.u || r.fu : r.fu || r.u)}" target="_blank" rel="noopener">${ic('ext')} ${r.y ? (r.w === 'a' ? 'AIMS yarış sayfası' : 'Yarış bilgisi') : g ? 'Resmî site' : r.fu ? 'Kayıt sayfası' : 'Resmî site / kayıt'}</a>` : ''}${r.au && !g && r.u !== TF + r.au ? `<a class="btn" href="${TF + esc(r.au)}" target="_blank" rel="noopener">${ic('ck')} TAF kayıt sayfası</a>` : ''}${r.r ? `<a class="btn" href="${PT + esc(r.r)}" target="_blank" rel="noopener">${ic('me')} Yarış sonuçları</a>` : ''}
  ${g || r.x || r.tb ? '' : `<div class="two">${own || r.kayip || !takvimVar(r) ? `<button class="btn" data-a="ics" data-id="${esc(id)}">${ic('cal')} Takvime ekle</button>` : `<a class="btn" href="./takvim/${encodeURIComponent(id)}.ics" target="_blank" rel="noopener">${ic('cal')} Takvime ekle</a>`}<a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Google Takvim</a></div>`}
  <button class="btn" data-a="copy" data-id="${esc(id)}">${ic('cp')} Bilgileri kopyala</button>${own ? `<div class="two"><button class="btn" data-a="edit" data-id="${esc(id)}">Düzenle</button><button class="btn d" data-a="odel" data-id="${esc(id)}">Sil</button></div>` : ''}</div>
@@ -880,7 +882,8 @@ document.addEventListener('click', async (e) => {
       s = snap(),
       r = find(id)
     if (!r) return
-    if (m && (m.s === k || gec(r))) {
+    if (k ? m?.s === k : !m) return // seçili duruma yeniden basmak bir şeyi silmez
+    if (!k) {
       delete st.my[id]
       toast('Listenden çıkarıldı', () => {
         back(s)()
@@ -898,6 +901,7 @@ document.addEventListener('click', async (e) => {
               : undefined
     }
     save()
+    if (!find(id)) return close() // kaynaktan kalkmış yarış listeden de çıkınca gösterecek bir şey kalmaz
     const y = $('.sb').scrollTop
     detay(id)
     $('.sb').scrollTop = y

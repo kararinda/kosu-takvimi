@@ -5,6 +5,11 @@ export const SURUM: string = paket.version
 /** Yeni sürümde: package.json içindeki "version" artırılır, buraya bir satır eklenir. */
 export const YENILIKLER: { surum: string; tarih: string; notlar: string[] }[] = [
   {
+    surum: '1.1.3',
+    tarih: '2026-12-30',
+    notlar: ['Geçmişe 2025’ten 95 yarış eklendi', 'Çok az yarışı bilinen 2023 ve 2024 listeden kalktı, yarışın kendi sayfasında duruyor', 'Geçmişte olmayan yarışı listenin sonundan ekleyebilirsin'],
+  },
+  {
     surum: '1.1.2',
     tarih: '2026-12-30',
     notlar: ['3 saatten uzun aradan sonra Yarışlar ekranı açılır, filtreler temizlenir. Listen ve notların durur.'],

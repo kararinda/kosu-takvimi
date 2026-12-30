@@ -109,10 +109,13 @@ const all = (): Yaris[] =>
       .map(([, m]) => ({ ...m.r!, kayip: 1 as const })),
   ].sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.tb || 0) - (b.tb || 0) || (a.n < b.n ? -1 : 1))))
 const find = (id: string): Yaris | undefined => kimlik.get(id) || all().find((r) => r.id === id)
+/** Daha eski yıllarda yalnızca birkaç yarış biliniyor: listelenmez, yarışın "diğer yılları" bölümünde görünür. */
+const ILK_YIL = '2025'
 const uy = (r: Yaris, skip = '') => {
   const f = st.f
   return (
     !r.kayip &&
+    (r.d >= ILK_YIL || !!st.my[r.id] || kendi(r.id)) &&
     (st.sc === 'h' || (st.sc === 'w') === !!r.y) &&
     (!f.i || r.i) &&
     (skip === 'b' || !f.b.length || f.b.includes(r.b || '')) &&
@@ -219,9 +222,12 @@ function liste() {
   const g = st.f.seg === 'g',
     tum = all().filter((r) => gec(r) === g && uy(r)),
     rs = (g ? [...tum].reverse() : tum).filter((r) => !st.f.ay || r.d.startsWith(st.f.ay))
+  const ekle = g
+    ? `<div class="gson"><p>${st.sc === 'w' ? '' : ILK_YIL + ' ve sonrası listelenir. '}Koştuğun yarış burada yoksa kendin ekleyebilirsin.</p><button class="btn" data-a="add">${ic('pl')} Koştuğun yarışı ekle</button></div>`
+    : ''
   return rs.length
-    ? groups(rs)
-    : `<div class="emp"><h2>Uyan yarış yok</h2><p>Süzgeçleri gevşet ya da aramayı değiştir.</p><p style="margin-top:16px"><button class="btn" data-a="clr">Süzgeçleri temizle</button></p></div>`
+    ? groups(rs) + ekle
+    : `<div class="emp"><h2>Uyan yarış yok</h2><p>Süzgeçleri gevşet ya da aramayı değiştir.</p><p style="margin-top:16px"><button class="btn" data-a="clr">Süzgeçleri temizle</button></p></div>` + ekle
 }
 function lanes() {
   const g = st.f.seg === 'g',
@@ -772,7 +778,7 @@ function info() {
  <h3>Yedek</h3><p class="nt">Listen, sürelerin ve notların yalnızca bu telefonda durur. Şu an ${n} yarışın kayıtlı. <span id="kal"></span></p><div class="st2"><button class="btn" data-a="yedek">Yedek dosyası al</button><label class="btn">Yedekten geri yükle<input id="yk" type="file" accept=".json,application/json" hidden></label></div>
  <h3>Yarış verisi</h3><p class="nt">Türkiye’den ${BASE.filter((r) => !r.y).length}, yurt dışından ${BASE.filter((r) => r.y).length} yarış var. Veri her gün yenilenir, uygulama açılınca yenisini kendisi alır.</p>
  <dl class="kv"><dt>PassTiming</dt><dd>${kunye(k.passtiming)}</dd><dt>TAF</dt><dd>${kunye(k.taf)}</dd><dt>AIMS</dt><dd>${kunye(k.aims)}</dd>${k.passtiming?.guncel ? `<dt>PassTiming’in son değişikliği</dt><dd>${uz(k.passtiming.guncel)}</dd>` : ''}<dt>TAF takvim revizyonu</dt><dd>${uz(veri.durum.takvim)}</dd></dl>
- <p class="nt">Kaynaklar: <a href="${PT}/yarisma-takvimi" target="_blank" rel="noopener">PassTiming</a>, <a href="${TF}" target="_blank" rel="noopener">TAF yarış platformu</a>, <a href="https://aims-worldrunning.org/calendar.html" target="_blank" rel="noopener">AIMS</a>. 2023–2025 arşivi yalnızca PassTiming’in süresini tuttuğu yarışları içerir. Uygulama bu kurumların resmî ürünü değildir.</p>
+ <p class="nt">Kaynaklar: <a href="${PT}/yarisma-takvimi" target="_blank" rel="noopener">PassTiming</a>, <a href="${TF}" target="_blank" rel="noopener">TAF yarış platformu</a>, <a href="https://aims-worldrunning.org/calendar.html" target="_blank" rel="noopener">AIMS</a>. 2025 yarışları TAF’ın o yılki planından, tarihleri değişmiş olabilir. Uygulama bu kurumların resmî ürünü değildir.</p>
  <h3>TAF onayı nasıl belirleniyor?</h3><p class="nt">Yarış TAF platformunda ya da TAF takviminde varsa “TAF onaylı” yazar. TAF’ın Nisan 2026 talimatına göre izinli özel yarışlar kosu.taf.org.tr üzerinden duyuruluyor. Platform eksik ya da geç güncellenebilir.</p>
  <h3>Yurt dışı ve vize</h3><p class="nt">AIMS’te olmayan ya da tarihi eksik ${BASE.filter((r) => r.w === 'm').length} önemli yarış elle eklendi, bunlar kendiliğinden güncellenmez. Vize bilgisi 29 Aralık 2026’da <a href="https://www.mfa.gov.tr/turk-vatandaslarinin-tabi-oldugu-vize-uygulamalari.tr.mfa" target="_blank" rel="noopener">Dışişleri Bakanlığı</a> sayfasından alındı, bordo pasaport içindir.</p>`,
     '',

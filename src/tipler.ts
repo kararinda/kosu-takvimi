@@ -51,6 +51,9 @@ export interface Isaret {
   km?: number
   sn?: number
   nt?: string
+  /** hedef mesafe (km) ve hedef süre (sn) */
+  hm?: number
+  hs?: number
   /** İşaretlendiği andaki yarış bilgisi: yarış kaynaktan kalkarsa ya da tarihi değişirse kullanılır */
   r?: Yaris
 }

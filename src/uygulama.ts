@@ -5,6 +5,7 @@
 import { AK, GK, GU, RENK, MES, MK, BOL, BK, VIZ, VK, DIS, TAD, TK, YER, TF, PT } from './sabit'
 import { acik, bug, dt, esc, fold, gcal, gec, gun, ics, iso, mon, say, sure, tar, tempo, uz, yer, zaman } from './bicim'
 import { kaliciIste, kaliciMi, oku as depoOku, yaz as depoYaz } from './depo'
+import { hedef, hedefKutu, mesafeler, oynat, plan, sonuc, YARI } from './hedef'
 import { denetim, denetle, guncellemeBaslat } from './guncelleme'
 import { ic } from './simge'
 import { SURUM, YENILIKLER } from './surum'
@@ -272,8 +273,9 @@ function vB() {
     nx = up.find((r) => !r.x && !r.tb)
   let h = ''
   if (nx) {
-    const g = gun(nx.d)
-    h = `<button class="nx" data-a="open" data-id="${esc(nx.id)}"><div class="hb">${st.my[nx.id].s === 'k' ? 'Sıradaki yarışım' : 'Sıradaki hedefim'}</div><strong>${Math.max(g, 0)}</strong><em>${g > 0 ? 'gün kaldı' + (g > 13 ? ' · ' + Math.floor(g / 7) + ' hafta hazırlık' : '') : 'bugün, bol şans!'}</em><h2>${esc(nx.n)}</h2><p>${uz(nx.d)} · ${esc(nx.c)}</p></button>`
+    const g = gun(nx.d),
+      hx = hedef(st.my[nx.id])
+    h = `<button class="nx" data-a="open" data-id="${esc(nx.id)}"><div class="hb">${st.my[nx.id].s === 'k' ? 'Sıradaki yarışım' : 'Sıradaki hedefim'}</div><strong>${Math.max(g, 0)}</strong><em>${g > 0 ? 'gün kaldı' + (g > 13 ? ' · ' + Math.floor(g / 7) + ' hafta hazırlık' : '') : 'bugün, bol şans!'}</em><h2>${esc(nx.n)}</h2><p>${uz(nx.d)} · ${esc(nx.c)}${hx ? `<br><b>Hedef ${sure(hx.sn)} · ${tempo(hx.sn, hx.km)} /km</b>` : ''}</p></button>`
   }
   const best: Record<string, number> = {}
   for (const r of old) {
@@ -571,7 +573,18 @@ const tafL = (r: Yaris) =>
       : r.a === 'o'
         ? 'https://taf.org.tr/ozel-yol-yarismalari/'
         : TF
-function detay(id: string) {
+let baska = false
+/** Eşit tempo hesabı yokuşta yanıltır: yol koşusu dışında bölüm kapalı gelir, isteyen açar. */
+function hedefBolum(r: Yaris, m: Isaret) {
+  const l = mesafeler(r)
+  if (!m.hm && l.length === 1) m.hm = l[0]
+  const k = `<div id="hdf">${hedefKutu(r, m, baska)}</div>`
+  return r.t === 'Yol Koşusu'
+    ? `<h3>Hedefim</h3>${k}`
+    : `<details class="hdt"${m.hs || baska ? ' open' : ''}><summary>Hedef süre ve tempo</summary><p class="nt">Hesap eşit tempo varsayar, yokuşlu parkurda yanıltır.</p>${k}</details>`
+}
+function detay(id: string, tut = false) {
+  if (!tut) baska = false
   const r = find(id)
   if (!r) return
   id = r.id
@@ -602,7 +615,7 @@ function detay(id: string) {
        `<button data-a="stat" data-k="${k}" data-id="${esc(id)}" aria-pressed="${m?.s === k || (g && !!m)}">${a}</button>`,
    )
    .join('')}</div>
- ${m ? `${g ? `<label class="f">Koştuğun mesafe (km)<input id="km" inputmode="decimal" placeholder="Örn. 10" value="${m.km ? String(m.km).replace('.', ',') : ''}"></label><label class="f" for="sh">Süren</label><div class="tm" style="margin:-8px 0 12px"><input id="sh" inputmode="numeric" maxlength="2" placeholder="saat" aria-label="Saat" value="${h}"><input id="sm" inputmode="numeric" maxlength="2" placeholder="dk" aria-label="Dakika" value="${mi}"><input id="ss" inputmode="numeric" maxlength="2" placeholder="sn" aria-label="Saniye" value="${s}"></div><p class="nt" id="tp">${m.sn && m.km ? 'Tempon ' + tempo(m.sn, m.km) + ' /km' : ''}</p>` : ''}<label class="f">Notum<textarea id="nt" placeholder="${g ? 'Nasıl geçti?' : 'Hedef süre, ulaşım, konaklama…'}">${esc(m.nt)}</textarea></label>` : ''}
+ ${m ? `${g ? `<label class="f">Koştuğun mesafe (km)<input id="km" inputmode="decimal" placeholder="Örn. 10" value="${m.km || m.hm ? String(m.km || (m.hm === YARI ? 21.1 : m.hm)).replace('.', ',') : ''}"></label><label class="f" for="sh">Süren</label><div class="tm" style="margin:-8px 0 12px"><input id="sh" inputmode="numeric" maxlength="2" placeholder="saat" aria-label="Saat" value="${h}"><input id="sm" inputmode="numeric" maxlength="2" placeholder="dk" aria-label="Dakika" value="${mi}"><input id="ss" inputmode="numeric" maxlength="2" placeholder="sn" aria-label="Saniye" value="${s}"></div><p class="nt" id="tp">${m.sn && m.km ? 'Tempon ' + tempo(m.sn, m.km) + ' /km' : ''}</p><p class="nt" id="hso">${sonuc(m)}</p>` : r.x ? '' : hedefBolum(r, m)}<label class="f">Notum<textarea id="nt" placeholder="${g ? 'Nasıl geçti?' : 'Ulaşım, konaklama, kit teslimi…'}">${esc(m.nt)}</textarea></label>` : ''}
  <div class="st2">${r.fu || r.u ? `<a class="btn p" href="${esc(g ? r.u || r.fu : r.fu || r.u)}" target="_blank" rel="noopener">${ic('ext')} ${r.y ? (r.w === 'a' ? 'AIMS yarış sayfası' : 'Yarış bilgisi') : g ? 'Resmî site' : r.fu ? 'Kayıt sayfası' : 'Resmî site / kayıt'}</a>` : ''}${r.au && !g && r.u !== TF + r.au ? `<a class="btn" href="${TF + esc(r.au)}" target="_blank" rel="noopener">${ic('ck')} TAF kayıt sayfası</a>` : ''}${r.r ? `<a class="btn" href="${PT + esc(r.r)}" target="_blank" rel="noopener">${ic('me')} Yarış sonuçları</a>` : ''}
  ${g || r.x || r.tb ? '' : `<div class="two">${own || r.kayip || !takvimVar(r) ? `<button class="btn" data-a="ics" data-id="${esc(id)}">${ic('cal')} Takvime ekle</button>` : `<a class="btn" href="./takvim/${encodeURIComponent(id)}.ics" target="_blank" rel="noopener">${ic('cal')} Takvime ekle</a>`}<a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Google Takvim</a></div>`}
  <button class="btn" data-a="copy" data-id="${esc(id)}">${ic('cp')} Bilgileri kopyala</button>${own ? `<div class="two"><button class="btn" data-a="edit" data-id="${esc(id)}">Düzenle</button><button class="btn d" data-a="odel" data-id="${esc(id)}">Sil</button></div>` : ''}</div>
@@ -888,6 +901,25 @@ document.addEventListener('click', async (e) => {
     const y = $('.sb').scrollTop
     detay(id)
     $('.sb').scrollTop = y
+  } else if ((a === 'hkm' || a === 'htempo') && sh?.startsWith('d:')) {
+    const r = find(sh.slice(2)),
+      m = r && st.my[r.id]
+    if (!r || !m) return
+    const h = hedef(m)
+    if (a === 'htempo') {
+      if (h) m.hs = oynat(h, +k)
+    } else {
+      baska = !k
+      if (k) {
+        // Mesafe değişince tempo aynı kalır, süre ona göre yenilenir
+        if (h) m.hs = Math.round((h.sn / h.km) * +k)
+        m.hm = +k
+      } else if (m.hm && mesafeler(r).includes(m.hm)) m.hm = undefined
+    }
+    save()
+    $('#hdf').innerHTML = hedefKutu(r, m, baska)
+    if (a === 'hkm' && !k) $('#hkm').focus()
+    else document.querySelector<HTMLElement>(`#hdf [data-a="${a}"][data-k="${k}"]`)?.focus({ preventScroll: true })
   } else if (a === 'cm') {
     const [y, m] = cm.split('-').map(Number)
     cm = iso(new Date(y, m - 1 + +k, 1)).slice(0, 7)
@@ -979,12 +1011,21 @@ document.addEventListener('input', (e) => {
     const m = st.my[sh.slice(2)]
     if (!m) return
     if (i === 'nt') m.nt = t.value
-    else {
+    else if (i === 'hkm' || i === 'hsa' || i === 'hdk' || i === 'hsn') {
+      const n = (x: string) => Math.max(0, parseInt(deger(x)) || 0)
+      if (i === 'hkm') {
+        const km = parseFloat(t.value.replace(',', '.'))
+        m.hm = km >= 0.5 && km <= 300 ? km : undefined
+      }
+      m.hs = n('#hsa') * 3600 + Math.min(59, n('#hdk')) * 60 + Math.min(59, n('#hsn')) || undefined
+      $('#hpl').innerHTML = plan(m)
+    } else {
       const n = (x: string) => Math.max(0, parseInt(deger(x)) || 0),
         km = parseFloat(deger('#km').replace(',', '.'))
       m.km = km > 0 ? km : undefined
       m.sn = n('#sh') * 3600 + Math.min(59, n('#sm')) * 60 + Math.min(59, n('#ss')) || undefined
       $('#tp').textContent = m.sn && m.km ? 'Tempon ' + tempo(m.sn, m.km) + ' /km' : ''
+      $('#hso').textContent = sonuc(m)
     }
     save()
   }
@@ -1011,6 +1052,8 @@ document.addEventListener('change', async (e) => {
             s: m.s,
             ...(typeof m.km === 'number' ? { km: m.km } : {}),
             ...(typeof m.sn === 'number' ? { sn: m.sn } : {}),
+            ...(typeof m.hm === 'number' ? { hm: m.hm } : {}),
+            ...(typeof m.hs === 'number' ? { hs: m.hs } : {}),
             ...(typeof m.nt === 'string' ? { nt: m.nt } : {}),
             ...(guvenli(m.r) ? { r: m.r } : {}),
           },

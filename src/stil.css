@@ -973,6 +973,77 @@ label.f > * {
 .tm input {
   text-align: center;
 }
+/* hedef süre ve tempo */
+.hc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+.hc button {
+  min-height: 44px;
+  min-width: 60px;
+  padding: 0 16px;
+  border-radius: 22px;
+  border: 1.5px solid var(--line);
+  font-weight: 600;
+}
+.hc button[aria-pressed='true'] {
+  background: #b92c18;
+  border-color: transparent;
+  color: #fff;
+}
+#hdf .nt {
+  margin-bottom: 12px;
+}
+.hp {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.hp .btn {
+  padding: 0;
+}
+.hp b {
+  display: block;
+  font: 700 40px/1 var(--num);
+}
+.hp span {
+  font-size: 14px;
+  color: var(--mut);
+}
+.hg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  margin: 0 0 18px;
+}
+.hg div {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hg dt {
+  color: var(--mut);
+}
+.hg dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hg .so {
+  grid-column: 1 / -1;
+}
+.hg .so dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+.hdt {
+  margin-bottom: 14px;
+}
 .nt {
   font-size: 14px;
   color: var(--mut);
